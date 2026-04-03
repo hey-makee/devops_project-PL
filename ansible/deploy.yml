@@ -1,0 +1,41 @@
+---
+- name: Deploy MERN App using Docker
+  hosts: web
+  become: yes
+
+  vars:
+    image_name: yourdockerhubusername/mern-ecommerce:latest
+    container_name: mern-app
+
+  tasks:
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Pull latest Docker image
+      command: docker pull {{ image_name }}
+
+    - name: Stop old container
+      command: docker stop {{ container_name }}
+      ignore_errors: yes
+
+    - name: Remove old container
+      command: docker rm {{ container_name }}
+      ignore_errors: yes
+
+    - name: Run new container
+      command: >
+        docker run -d
+        --name {{ container_name }}
+        -p 80:5000
+        {{ image_name }}
+
